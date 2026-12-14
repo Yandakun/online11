@@ -9,60 +9,53 @@ const sum=h=>h.reduce((a,n)=>a+penalty(n),0);
 const check=(v,m)=>{if(!v)throw Error(m)};
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 function setup(names,r=Math.random){check(names.length>=2&&names.length<=7,'2~7명 필요');let s={players:names.map(name=>({name,total:0,hand:[],bulls:0})),round:0,history:[]};return start(s,Math.floor(r()*names.length),r)}
-function start(s,turn,r=Math.random){let deck=Array.from({length:100},(_,i)=>i+1);for(let i=99;i>0;i--){let j=Math.floor(r()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}s.round++;s.players.forEach(p=>{p.hand=deck.splice(0,10).sort((a,b)=>a-b);p.bulls=0});Object.assign(s,{turn,deck,piles:[{id:0,cards:[deck.pop()]}],nextId:1,supply:10,phase:'play',pending:[],last:'',reason:''});return s}
+function start(s,turn,r=Math.random){let deck=Array.from({length:100},(_,i)=>i+1);for(let i=99;i>0;i--){let j=Math.floor(r()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}s.round++;s.players.forEach(p=>{p.hand=deck.splice(0,10).sort((a,b)=>a-b);p.bulls=0});Object.assign(s,{turn,deck,piles:[{id:0,cards:[deck.pop()]}],nextId:1,publicCounts:{0:1},supply:10,phase:'play',pending:[],last:'',reason:''});return s}
 function finish(s,reason){let scores=s.players.map(p=>sum(p.hand));s.players.forEach((p,i)=>p.total+=scores[i]);s.history.push(scores);s.reason=reason;s.phase=s.round===s.players.length?'finished':'roundEnd'}
 function advance(s){if(!s.players[s.turn].hand.length)finish(s,'손패 소진');else if(!s.deck.length)finish(s,'뽑기 더미 소진');else {s.turn=(s.turn+1)%s.players.length;s.phase='play'}}
-function play(s,groups){check(s.phase==='play','진행 중인 턴이 아님');let p=s.players[s.turn];check(Array.isArray(groups)&&groups.length>=1&&groups.length<=Math.max(1,p.bulls),'사용 가능한 더미 수 초과');let ids=new Set(),cards=new Set();for(const g of groups){let pile=s.piles.find(x=>x.id===g.id);check(pile&&!ids.has(g.id),'잘못된 더미');ids.add(g.id);check(g.cards.length>=1&&(p.bulls||g.cards.length===1),'황소 없이 여러 장 제출 불가');for(const n of g.cards){check(p.hand.includes(n)&&!cards.has(n)&&canPlay(pile.cards.at(-1),n),'배치 불가 또는 중복 카드');cards.add(n)}}for(const g of groups){let pile=s.piles.find(x=>x.id===g.id),top=pile.cards.at(-1);pile.cards.push(...g.cards.slice().sort((a,b)=>distance(top,a)-distance(top,b)))}p.hand=p.hand.filter(n=>!cards.has(n));s.last=`${p.name}: ${[...cards].join(', ')} 제출`;advance(s)}
+function play(s,groups){check(s.phase==='play','진행 중인 턴이 아님');let p=s.players[s.turn];check(Array.isArray(groups)&&groups.length>=1&&groups.length<=Math.max(1,p.bulls),'사용 가능한 더미 수 초과');let ids=new Set(),cards=new Set();for(const g of groups){let pile=s.piles.find(x=>x.id===g.id);check(pile&&!ids.has(g.id),'잘못된 더미');ids.add(g.id);check(g.cards.length>=1&&(p.bulls||g.cards.length===1),'황소 없이 여러 장 제출 불가');for(const n of g.cards){check(p.hand.includes(n)&&!cards.has(n)&&canPlay(pile.cards.at(-1),n),'배치 불가 또는 중복 카드');cards.add(n)}}for(const g of groups){let pile=s.piles.find(x=>x.id===g.id),top=pile.cards.at(-1);pile.cards.push(...g.cards.slice().sort((a,b)=>distance(top,a)-distance(top,b)));if(s.publicCounts&&Object.hasOwn(s.publicCounts,g.id))s.publicCounts[g.id]+=g.cards.length}p.hand=p.hand.filter(n=>!cards.has(n));s.last=`${p.name}: ${[...cards].join(', ')} 제출`;advance(s)}
 function donors(s){let a=s.players.map((p,i)=>({i,b:p.bulls})).filter(x=>x.i!==s.turn&&x.b>0);let max=Math.max(0,...a.map(x=>x.b));return a.filter(x=>x.b===max).map(x=>x.i)}
-function take(s,id){check(s.phase==='play','진행 중인 턴이 아님');let idx=s.piles.findIndex(x=>x.id===id);check(idx>=0,'더미 없음');let p=s.players[s.turn],pile=s.piles.splice(idx,1)[0];p.hand.push(...pile.cards);p.hand.sort((a,b)=>a-b);for(let i=0;i<2&&s.deck.length;i++)s.piles.push({id:s.nextId++,cards:[s.deck.pop()]});s.last=`${p.name}: 더미 ${pile.cards.length}장 획득`;if(pile.cards.length>=3&&p.bulls<10){if(s.supply){s.supply--;p.bulls++;s.last+=' · 황소 획득'}else{let d=donors(s);if(d.length>1){s.pending=d;s.phase='donor';return}if(d.length){s.players[d[0]].bulls--;p.bulls++;s.last+=' · 황소 이전'}}}advance(s)}
+function take(s,id){check(s.phase==='play','진행 중인 턴이 아님');let idx=s.piles.findIndex(x=>x.id===id);check(idx>=0,'더미 없음');let p=s.players[s.turn],pile=s.piles.splice(idx,1)[0];p.hand.push(...pile.cards);p.hand.sort((a,b)=>a-b);if(!s.publicCounts)s.publicCounts={};delete s.publicCounts[id];for(let i=0;i<2&&s.deck.length;i++){const newId=s.nextId++;s.piles.push({id:newId,cards:[s.deck.pop()]});s.publicCounts[newId]=1;}s.last=`${p.name}: 더미 ${pile.cards.length}장 획득`;if(pile.cards.length>=3&&p.bulls<10){if(s.supply){s.supply--;p.bulls++;s.last+=' · 황소 획득'}else{let d=donors(s);if(d.length>1){s.pending=d;s.phase='donor';return}if(d.length){s.players[d[0]].bulls--;p.bulls++;s.last+=' · 황소 이전'}}}advance(s)}
 function choose(s,i){check(s.phase==='donor'&&s.pending.includes(i),'선택 불가');s.players[i].bulls--;s.players[s.turn].bulls++;s.pending=[];s.last+=' · 황소 이전';advance(s)}
 function next(s,r=Math.random){check(s.phase==='roundEnd','라운드 종료 상태가 아님');let scores=s.history.at(-1),max=Math.max(...scores);return start(s,pick(scores.map((n,i)=>n===max?i:-1).filter(i=>i>=0),r),r)}
 return {penalty,canPlay,distance,sum,setup,play,take,choose,next};})();
 if(typeof module!=='undefined')module.exports=Engine;
 </script><script>const AI=(()=>{
-function view(s){let p=s.players[s.turn];return {hand:[...p.hand],bulls:p.bulls,piles:s.piles.map(x=>({id:x.id,top:x.cards.at(-1)})),opponents:s.players.filter((_,i)=>i!==s.turn).map(p=>({count:p.hand.length,bulls:p.bulls})),remaining:s.deck.length}}
+function view(s){let p=s.players[s.turn];return {hand:[...p.hand],bulls:p.bulls,piles:s.piles.map(x=>({id:x.id,top:x.cards.at(-1),knownSize:s.publicCounts?.[x.id]??null})),opponents:s.players.filter((_,i)=>i!==s.turn).map(p=>({count:p.hand.length,bulls:p.bulls})),remaining:s.deck.length}}
 const sum=Engine.sum,dist=Engine.distance;
-function options(v){return v.piles.map(p=>({...p,cards:v.hand.filter(n=>Engine.canPlay(p.top,n))})).filter(p=>p.cards.length)}
-function evaluate(v,groups,hard){
- const used=new Set(groups.flatMap(g=>g.cards)),left=v.hand.filter(n=>!used.has(n));
- if(!left.length)return 10000;
- const score=sum([...used])+used.size*(hard?2.8:1.5);
- if(!hard)return score;
- const tops=v.piles.map(p=>{const g=groups.find(g=>g.id===p.id);return g?g.cards.reduce((a,b)=>dist(p.top,a)>dist(p.top,b)?a:b):p.top});
- const playable=left.filter(n=>tops.some(t=>Engine.canPlay(t,n)));
- const links=left.filter(n=>left.some(m=>n!==m&&dist(n,m)<=10));
- const risk=Math.min(...v.opponents.map(p=>p.count));
- return score+playable.length*1.2+links.length*.35+(risk<=2?sum([...used])*.7:0);
-}
 function decide(v,level='normal',r=Math.random){
- const opts=options(v),random=a=>a[Math.floor(r()*a.length)];
- const fallback=()=>({take:[...v.piles].sort((a,b)=>Engine.penalty(a.top)-Engine.penalty(b.top)||a.id-b.id)[0].id});
+ const opts=v.piles.map(p=>({...p,cards:v.hand.filter(n=>Engine.canPlay(p.top,n))})).filter(p=>p.cards.length);
+ const random=a=>a[Math.floor(r()*a.length)];
  if(level==='easy'){
   if(!opts.length)return {take:random(v.piles).id};
   const p=random(opts),cards=[...p.cards];return {groups:[{id:p.id,cards:v.bulls&&r()>.45?cards:[random(cards)]}]};
  }
+ const hard=level==='hard',risk=Math.min(...v.opponents.map(p=>p.count)),bull=hard&&risk>=5&&v.remaining>=15?12:0;
+ const fallback=()=>({take:[...v.piles].sort((a,b)=>{
+  const score=p=>-Engine.penalty(p.top)-(hard?(p.knownSize??2)*1.4:0)+(hard&&!v.bulls&&p.knownSize>=3?bull:0);
+  return score(b)-score(a)||a.id-b.id})[0].id});
  if(!opts.length)return fallback();
- const hard=level==='hard',max=Math.min(Math.max(1,v.bulls),opts.length);
  let beam=[{groups:[],score:0}],best=null;
- for(let depth=0;depth<max;depth++){
+ for(let depth=0;depth<Math.min(Math.max(1,v.bulls),opts.length);depth++){
   const next=[];
   for(const entry of beam){
    const used=new Set(entry.groups.flatMap(g=>g.cards));
    for(const p of opts){
     if(entry.groups.some(g=>g.id===p.id))continue;
-    const available=p.cards.filter(n=>!used.has(n));
-    if(!available.length)continue;
-    const choices=v.bulls?[available,...(hard&&available.length>1?available.map(n=>[n]):[])]:available.map(n=>[n]);
-    for(const cards of choices){
-     const groups=[...entry.groups,{id:p.id,cards}],score=evaluate(v,groups,hard);
+    const available=p.cards.filter(n=>!used.has(n));if(!available.length)continue;
+    for(const cards of v.bulls?[available,...(hard&&available.length>1?available.map(n=>[n]):[])]:available.map(n=>[n])){
+     const groups=[...entry.groups,{id:p.id,cards}],u=new Set(groups.flatMap(g=>g.cards)),left=v.hand.filter(n=>!u.has(n));
+     let score=sum([...u])+u.size*(hard?3:1.5);
+     if(!left.length)score=10000;
+     else if(hard){const tops=v.piles.map(p=>{const g=groups.find(x=>x.id===p.id);return g?g.cards.reduce((a,b)=>dist(p.top,a)>dist(p.top,b)?a:b):p.top});score+=.2*left.filter(n=>tops.some(t=>Engine.canPlay(t,n))).length}
      const c={groups,score};next.push(c);if(!best||score>best.score)best=c;
     }
    }
   }
-  if(!next.length)break;
-  next.sort((a,b)=>b.score-a.score);
-  beam=next.slice(0,hard?12:3);
-  if(best.score>=10000)break;
+  if(!next.length)break;next.sort((a,b)=>b.score-a.score);beam=next.slice(0,hard?4:3);if(best.score>=10000)break;
+ }
+ if(hard&&!v.bulls&&bull&&v.hand.length>=6){
+  const p=v.piles.filter(p=>p.knownSize>=3&&p.knownSize<=4).sort((a,b)=>Engine.penalty(a.top)-Engine.penalty(b.top))[0];
+  if(p&&best.score<bull-Engine.penalty(p.top))return {take:p.id};
  }
  return best?{groups:best.groups}:fallback();
 }
