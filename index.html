@@ -21,7 +21,51 @@ return {penalty,canPlay,distance,sum,setup,play,take,choose,next};})();
 if(typeof module!=='undefined')module.exports=Engine;
 </script><script>const AI=(()=>{
 function view(s){let p=s.players[s.turn];return {hand:[...p.hand],bulls:p.bulls,piles:s.piles.map(x=>({id:x.id,top:x.cards.at(-1)})),opponents:s.players.filter((_,i)=>i!==s.turn).map(p=>({count:p.hand.length,bulls:p.bulls})),remaining:s.deck.length}}
-function decide(v,level='normal',r=Math.random){let opts=v.piles.map(p=>({id:p.id,cards:v.hand.filter(n=>Engine.canPlay(p.top,n))})).filter(g=>g.cards.length);if(!opts.length)return {take:v.piles[Math.floor(r()*v.piles.length)].id};if(level==='easy'){let g=opts[Math.floor(r()*opts.length)];return {groups:[{id:g.id,cards:g.cards.slice(0,v.bulls&&r()>.4?undefined:1)}]}}let used=new Set(),groups=[];for(let i=0;i<Math.max(1,v.bulls);i++){let ranked=opts.filter(g=>!groups.some(x=>x.id===g.id)).map(g=>{let cards=g.cards.filter(n=>!used.has(n)).sort((a,b)=>Engine.penalty(b)-Engine.penalty(a));if(!v.bulls)cards=cards.slice(0,1);return {id:g.id,cards,score:cards.length*(level==='hard'?5:2)+Engine.sum(cards)}}).filter(g=>g.cards.length).sort((a,b)=>b.score-a.score);if(!ranked.length)break;let g=ranked[0];groups.push({id:g.id,cards:g.cards});g.cards.forEach(n=>used.add(n))}return {groups}}
+const sum=Engine.sum,dist=Engine.distance;
+function options(v){return v.piles.map(p=>({...p,cards:v.hand.filter(n=>Engine.canPlay(p.top,n))})).filter(p=>p.cards.length)}
+function evaluate(v,groups,hard){
+ const used=new Set(groups.flatMap(g=>g.cards)),left=v.hand.filter(n=>!used.has(n));
+ if(!left.length)return 10000;
+ const score=sum([...used])+used.size*(hard?2.8:1.5);
+ if(!hard)return score;
+ const tops=v.piles.map(p=>{const g=groups.find(g=>g.id===p.id);return g?g.cards.reduce((a,b)=>dist(p.top,a)>dist(p.top,b)?a:b):p.top});
+ const playable=left.filter(n=>tops.some(t=>Engine.canPlay(t,n)));
+ const links=left.filter(n=>left.some(m=>n!==m&&dist(n,m)<=10));
+ const risk=Math.min(...v.opponents.map(p=>p.count));
+ return score+playable.length*1.2+links.length*.35+(risk<=2?sum([...used])*.7:0);
+}
+function decide(v,level='normal',r=Math.random){
+ const opts=options(v),random=a=>a[Math.floor(r()*a.length)];
+ const fallback=()=>({take:[...v.piles].sort((a,b)=>Engine.penalty(a.top)-Engine.penalty(b.top)||a.id-b.id)[0].id});
+ if(level==='easy'){
+  if(!opts.length)return {take:random(v.piles).id};
+  const p=random(opts),cards=[...p.cards];return {groups:[{id:p.id,cards:v.bulls&&r()>.45?cards:[random(cards)]}]};
+ }
+ if(!opts.length)return fallback();
+ const hard=level==='hard',max=Math.min(Math.max(1,v.bulls),opts.length);
+ let beam=[{groups:[],score:0}],best=null;
+ for(let depth=0;depth<max;depth++){
+  const next=[];
+  for(const entry of beam){
+   const used=new Set(entry.groups.flatMap(g=>g.cards));
+   for(const p of opts){
+    if(entry.groups.some(g=>g.id===p.id))continue;
+    const available=p.cards.filter(n=>!used.has(n));
+    if(!available.length)continue;
+    const choices=v.bulls?[available,...(hard&&available.length>1?available.map(n=>[n]):[])]:available.map(n=>[n]);
+    for(const cards of choices){
+     const groups=[...entry.groups,{id:p.id,cards}],score=evaluate(v,groups,hard);
+     const c={groups,score};next.push(c);if(!best||score>best.score)best=c;
+    }
+   }
+  }
+  if(!next.length)break;
+  next.sort((a,b)=>b.score-a.score);
+  beam=next.slice(0,hard?12:3);
+  if(best.score>=10000)break;
+ }
+ return best?{groups:best.groups}:fallback();
+}
 return {view,decide};})();
 if(typeof module!=='undefined')module.exports=AI;
 </script><script>
