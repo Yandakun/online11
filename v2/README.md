@@ -1,0 +1,10 @@
+# NIMMT V2
+Development milestone 2.0.1 — independent single-document UI foundation.
+- Original production snapshot: b34914e2afc1b8b853f0420869975b3fc9adedf1
+- Original image assets shared without modification.
+- No iframe, legacy UI JS, or legacy CSS in V2.
+- CSS owns viewport height; screen owns safe-area padding once.
+- Menu destinations are clearly marked development placeholders, not playable games.
+- No service worker during layout validation, to avoid stale builds.
+- Next milestone: verify real-device display; extract rule engines and implement AI setup.
+- Do not promote this branch to the original production domain until the complete game is verified.
