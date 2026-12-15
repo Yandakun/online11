@@ -1,11 +1,18 @@
-const VERSION='2.0.1';
+const VERSION='2.0.2';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];
 const asset=(g,k)=>'/home-assets/'+g+'-'+k+'.webp';
 const version=()=>'<div class="version">V2 개발판 · '+VERSION+'</div>';
 let state={screen:'series',game:null};
+const themes={series:'#fbf6ec',elf:'#174d34',six:'#49217b'};
+function syncTheme(){
+ const theme=state.game||'series';
+ document.documentElement.dataset.theme=theme;
+ document.querySelector('meta[name="theme-color"]').content=themes[theme];
+}
 function render(){
+ syncTheme();
  app.dataset.screen=state.screen;
  if(state.game)app.dataset.game=state.game;else delete app.dataset.game;
  if(state.screen==='series'){

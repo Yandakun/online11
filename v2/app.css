@@ -1,7 +1,11 @@
 /* V2: a single CSS viewport, a single safe-area owner, no nested browsing contexts. */
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#faf5ea;font-family:system-ui,-apple-system,sans-serif}
-body{position:fixed;inset:0}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--canvas-color,#fbf6ec);font-family:system-ui,-apple-system,sans-serif}
+body{position:fixed;inset:0;background:var(--canvas-color,#fbf6ec)}
+/* System inset and desktop gutters use the same surface as the active game. */
+html[data-theme=elf]{--canvas-color:#174d34;color-scheme:dark}
+html[data-theme=six]{--canvas-color:#49217b;color-scheme:dark}
+html[data-theme=series]{--canvas-color:#fbf6ec;color-scheme:light}
 #app{width:100%;max-width:500px;height:100%;height:100dvh;margin:auto;display:flex;flex-direction:column;overflow:hidden;position:relative;isolation:isolate;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
 #app[data-screen=series]{background:#fbf6ec;color:#234d37}
 #app[data-game=elf]{background:#174d34 url('/home-assets/elf-bg.webp') center/100% 100% no-repeat;color:#fff}
