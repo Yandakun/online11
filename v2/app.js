@@ -1,11 +1,11 @@
-const VERSION='2.0.5';
+const VERSION='2.0.6';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];
 const asset=(g,k)=>'/v2/assets/'+g+'-'+k+(['friends','ai','rules','settings','back'].includes(k)?'.svg':'.webp');
 const version=()=>'<div class="version">V2 개발판 · '+VERSION+'</div>';
 let state={screen:'series',game:null};
-const themes={series:'#fbf6ec',elf:'#174d34',six:'#49217b'};
+const themes={series:'#142d24',elf:'#174d34',six:'#49217b'};
 function syncTheme(){
  const theme=state.game||'series';
  document.documentElement.dataset.theme=theme;
@@ -17,7 +17,7 @@ function render(){
  app.dataset.screen=state.screen;
  if(state.game)app.dataset.game=state.game;else delete app.dataset.game;
  if(state.screen==='series'){
- app.innerHTML='<section class="screen series"><div class="series-art"><img src="/selector/header.webp" alt="님트 시리즈"><button data-game="elf" aria-label="엘프님트"><img src="/selector/elf.webp" alt="엘프님트"></button><button data-game="six" aria-label="젝스님트"><img src="/selector/six.webp" alt="젝스님트"></button></div>'+version()+'</section>';
+ app.innerHTML='<section class="screen series"><header class="series-heading"><h1>님트 시리즈</h1><p>플레이할 게임을 선택하세요</p></header><div class="series-choices">'+Object.entries(games).map(([g,label])=>'<button class="series-choice '+g+'" data-game="'+g+'" aria-label="'+label+' 게임 시작"><img class="choice-logo" src="'+asset(g,'logo')+'" alt="'+label+'"><span class="choice-hero"><img src="'+asset(g,'hero')+'" alt=""></span><span class="choice-start">게임 시작 <span aria-hidden="true">›</span></span></button>').join('')+'</div>'+version()+'</section>';
  }else if(state.screen==='home'){
  const g=state.game;app.innerHTML='<section class="screen home"><header class="top"><button class="back art-back" data-nav="series" aria-label="게임 선택"><img src="'+asset(g,'back')+'" alt=""></button></header><img class="logo" src="'+asset(g,'logo')+'" alt="'+games[g]+'"><div class="hero"><img src="'+asset(g,'hero')+'" alt=""></div><nav class="menu" aria-label="게임 메뉴">'+actions.map(([k,label])=>'<button data-nav="'+k+'" aria-label="'+label+'"><img src="'+asset(g,k)+'" alt=""></button>').join('')+'</nav>'+version()+'</section>';
  }else{
