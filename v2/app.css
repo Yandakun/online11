@@ -84,3 +84,19 @@ html[data-theme=series]{--canvas-color:#142d24;color-scheme:dark}
 .six .choice-start{background:linear-gradient(#fff18a,#ffbf00);border-color:#21102f;color:#21102f}
 .series .version{color:#d2ddd5}
 @media(max-height:440px) and (orientation:landscape){.series-choices{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}.series-heading h1{font-size:20px}.series-heading p{margin:3px 0 0}.screen.series{gap:4px}.series-choice{padding:3px 6px;gap:1px}}
+
+/* V2.0.7: continuous wood rails, felt-only stitching, compact selector. */
+.elf-frame .rail-top,.elf-frame .rail-bottom{background-repeat:no-repeat;background-size:100% 100%;left:calc(var(--corner) - 1px);right:calc(var(--corner) - 1px)}
+.elf-frame .rail-left,.elf-frame .rail-right{background-repeat:no-repeat;background-size:100% 100%;top:calc(var(--corner) - 1px);bottom:calc(var(--corner) - 1px)}
+.elf-frame .stitch{bottom:calc(var(--floor) + 5px);border-radius:clamp(14px,5vw,25px);border-width:1.5px}
+#app[data-game=elf] .home .logo{width:min(96%,400px);height:clamp(48px,19cqh,155px)}
+#app[data-game=elf] .home .hero img{max-width:100%}
+.series-heading h1{border:3px solid #412341;border-radius:8px;box-shadow:0 4px 0 #1a1021,inset 0 0 0 2px #fff1bb;background:linear-gradient(155deg,#fff4c9,#ffce46 58%,#e7a827);font-weight:1000;letter-spacing:-.06em;transform:skew(-4deg);padding:3px 22px}
+.series-heading p{margin:7px 0 0;font-size:clamp(11px,1.8cqh,13px)}
+.series-choice{grid-template-rows:minmax(0,36fr) minmax(0,54fr) minmax(26px,10fr);padding:3px 8px;gap:1px}
+.choice-logo{width:98%;height:100%}
+.choice-hero{width:100%;height:100%}
+.choice-start{min-height:26px;max-height:36px;width:min(80%,280px);font-size:clamp(11px,2.5cqh,16px)}
+html[data-theme=elf]{--canvas-color:#13713b}
+html[data-theme=six]{--canvas-color:#49217b}
+@media(max-height:440px) and (orientation:landscape){#app[data-game=elf] .home .logo{height:42px}.series-choice{grid-template-rows:minmax(0,36fr) minmax(0,54fr) 26px}.series-heading h1{font-size:19px}}

@@ -1,11 +1,11 @@
-const VERSION='2.0.6';
+const VERSION='2.0.7';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];
 const asset=(g,k)=>'/v2/assets/'+g+'-'+k+(['friends','ai','rules','settings','back'].includes(k)?'.svg':'.webp');
 const version=()=>'<div class="version">V2 개발판 · '+VERSION+'</div>';
 let state={screen:'series',game:null};
-const themes={series:'#142d24',elf:'#174d34',six:'#49217b'};
+const themes={series:'#142d24',elf:'#13713b',six:'#49217b'};
 function syncTheme(){
  const theme=state.game||'series';
  document.documentElement.dataset.theme=theme;
