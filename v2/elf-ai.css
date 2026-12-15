@@ -1,0 +1,5 @@
+/* V2.0.12 fullscreen contract: no nested document; root owns the complete viewport. */
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#175035}
+#app{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0 auto!important;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));}
+#app.game{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(7px,env(safe-area-inset-bottom))}
+@media(max-width:500px){#app{max-width:none!important}}
