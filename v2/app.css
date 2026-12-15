@@ -118,3 +118,24 @@ html[data-theme=six]{--canvas-color:#49217b}
 html[data-theme=six]{background:#49217b}
 html[data-theme=six] body{background:repeating-conic-gradient(from 0deg at 50% 43%,rgba(160,90,233,.39) 0deg 8deg,transparent 8deg 22.5deg),radial-gradient(ellipse at 50% 43%,#7238b9,#37165e)}
 @media(max-height:440px) and (orientation:landscape){.series-choice{grid-template-columns:1fr;grid-template-rows:minmax(0,34fr) minmax(0,56fr) 28px}.choice-logo{grid-column:1;grid-row:1}.choice-hero{grid-column:1;grid-row:2}.choice-start{grid-column:1;grid-row:3;height:28px}.series-heading h1{font-size:19px}}
+
+/* V2.0.9: seamless textured frame, consistent menu group alignment, larger mascot area. */
+#app[data-game=elf]{--rail:clamp(10px,3vw,16px);--floor:clamp(34px,6.5dvh,62px)}
+.elf-frame .wood-frame{inset:0;border:var(--rail) solid transparent;border-radius:clamp(18px,5vw,30px);background:linear-gradient(90deg,#66351755,transparent 35%,#ffce8033 65%,#6a341844) border-box,url('/v2/assets/elf-floor.webp') center/cover border-box;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;box-shadow:none}
+.elf-frame .wood-frame:before{inset:calc(-1 * var(--rail) + 2px);border:2px solid #f5b65b;box-shadow:inset 0 0 0 2px #713c1b}
+.elf-frame .floor{bottom:var(--rail);left:var(--rail);right:var(--rail);background-size:100% auto;background-position:center bottom;box-shadow:0 -3px 0 #a36730}
+.elf-frame .stitch{inset:calc(var(--rail) + 4px) calc(var(--rail) + 4px) calc(var(--rail) + var(--floor) + 4px);border:1.5px dashed #e8c85d}
+.elf-frame .barrel,.elf-frame .crate{bottom:var(--rail);filter:drop-shadow(0 3px 2px #30200c77)}
+.elf-frame .cactus{bottom:calc(var(--rail) + 14px)}
+#app[data-game=elf]>.home{padding-inline:max(calc(var(--rail) + 5px),var(--safe-l),var(--safe-r))}
+.home{gap:4px}
+.home .top{min-height:32px}
+.home .logo,#app[data-game=elf] .home .logo{width:98%;height:clamp(48px,17cqh,145px)}
+.home .hero{overflow:visible}
+.home .hero img{width:100%;height:100%;object-fit:contain;transform:scale(1.10);transform-origin:center}
+.home .menu{gap:3px}
+.home .menu button{height:clamp(38px,9cqh,74px)}
+.home .menu button:last-child{height:clamp(35px,7.7cqh,62px);width:min(62%,230px)}
+html[data-theme=elf]{background-color:#13713b}
+html[data-theme=series],html[data-theme=series] body{background:#142d24}
+@media(max-height:440px) and (orientation:landscape){.home .logo,#app[data-game=elf] .home .logo{height:42px}.home .hero img{transform:none}.home .menu button{height:clamp(32px,12cqh,48px)}.home .menu button:last-child{height:32px}}
