@@ -1,18 +1,4 @@
 {
-  "rewrites": [
-    {
-      "source": "/elf/icons/:asset*",
-      "destination": "https://online11-elf-original.vercel.app/icons/:asset*"
-    },
-    {
-      "source": "/online.html",
-      "destination": "/elf/online.html"
-    },
-    {
-      "source": "/online",
-      "destination": "/elf/online.html"
-    }
-  ],
   "headers": [
     {
       "source": "/elf/sw.js",
@@ -39,6 +25,18 @@
           "value": "no-cache"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/online.html",
+      "destination": "/elf/online.html",
+      "permanent": false
+    },
+    {
+      "source": "/online",
+      "destination": "/elf/online.html",
+      "permanent": false
     }
   ]
 }
