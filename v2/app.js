@@ -1,4 +1,4 @@
-const VERSION='2.0.4';
+const VERSION='2.0.5';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];
@@ -11,6 +11,7 @@ function syncTheme(){
  document.documentElement.dataset.theme=theme;
  document.querySelector('meta[name="theme-color"]').content=themes[theme];
 }
+const elfFrame=()=>'<div class="elf-frame" aria-hidden="true">'+['floor','rail-top','rail-bottom','rail-left','rail-right','corner tl','corner tr','corner bl','corner br','stitch','cactus','barrel','crate'].map(k=>'<i class="'+k+'"></i>').join('')+'</div>';
 function render(){
  syncTheme();
  app.dataset.screen=state.screen;
@@ -23,6 +24,7 @@ function render(){
  const label=actions.find(([k])=>k===state.screen)?.[1]||'';
  app.innerHTML='<section class="screen"><header class="top"><button class="back" data-nav="home">‹ 뒤로</button></header><div class="placeholder"><div><h1>'+games[state.game]+' · '+label+'</h1><p>V2 화면 기반 구조 검증용입니다.<br>게임 기능은 다음 개발 단계에서 연결합니다.</p></div></div>'+version()+'</section>';
  }
+ if(state.game==='elf')app.insertAdjacentHTML('afterbegin',elfFrame());
 }
 function navigate(screen,game=state.game){state={screen,game:screen==='series'?null:game};render();}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.game)navigate('home',b.dataset.game);else if(b.dataset.nav)navigate(b.dataset.nav);});
