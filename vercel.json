@@ -29,6 +29,11 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "destination": "/v2/",
+      "permanent": false
+    },
+    {
       "source": "/online.html",
       "destination": "/elf/online.html",
       "permanent": false
