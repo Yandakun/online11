@@ -1,4 +1,4 @@
-const VERSION='2.0.15';
+const VERSION='2.0.16';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];
@@ -25,9 +25,29 @@ function drawFrame(){const s=app.querySelector('.frame');if(!s)return;const w=ap
 const floor=Math.max(36,Math.min(65,h*.07));s.innerHTML=`<defs><linearGradient id="wood" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f3b65d"/><stop offset=".27" stop-color="#b85e20"/><stop offset=".50" stop-color="#e49a41"/><stop offset=".76" stop-color="#a34b17"/><stop offset="1" stop-color="#e6a449"/></linearGradient><linearGradient id="metal"><stop stop-color="#fff8e8"/><stop offset="1" stop-color="#817668"/></linearGradient><pattern id="woodgrain" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><image href="${asset('elf','floor')}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/></pattern></defs>`+rect(8,'#442813',19)+rect(8,'url(#wood)',16)+rect(8,'url(#woodgrain)',14,'opacity=".33"')+rect(3,'#f9bc6c',1.4)+rect(12,'#8a4218',1.5)+rect(15,'#f9ba62',1.7)+rect(17,'#633e20',1)+`<rect x="22" y="23" width="${w-44}" height="${Math.max(0,h-23-floor-19)}" rx="16" fill="none" stroke="#e6bb53" stroke-width="1.3" stroke-dasharray="5 4"/>`+rivets;}
 function layout(){drawFrame();const space=app.querySelector('.composition-space');if(space){const c=space.querySelector('.composition'),a=space.getBoundingClientRect(),land=innerWidth>innerHeight,w=Math.min(a.width,land?850:430);const artW=land?(w-24)/2:w;const bh=Math.max(44,Math.min(54,Math.floor(artW*.14)));const menuH=bh*3+44+15+8;const fixed=state.game==='elf'?16:6;const available=land?a.height-fixed-(state.game==='elf'?14:0):a.height-menuH-fixed-5;const ratio=state.game==='elf'?.75:.667;const iw=Math.max(1,Math.min(artW,available/(.43+ratio)));c.style.setProperty('--logo-h',`${iw*.43}px`);c.style.setProperty('--hero-h',`${iw*ratio}px`);c.style.setProperty('--button-h',`${bh}px`);}app.querySelectorAll('.art-button').forEach(b=>drawButton(b,state.game));}
 function render(){const g=state.game,theme=g||'series';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=themes[theme];app.dataset.screen=state.screen;if(g)app.dataset.game=g;else delete app.dataset.game;
-if(state.screen==='series'){app.innerHTML=`<section class="screen series"><header class="s-heading"><h1>님트 시리즈</h1><p>플레이할 게임을 선택하세요</p></header><div class="s-choices">${Object.entries(games).map(([key,label])=>`<button class="s-choice ${key}" data-game="${key}" aria-label="${label} 게임 시작"><span class="s-identity"><img class="s-logo" src="${asset(key,'logo')}" alt="${label}"><span class="s-start">게임 시작 <b aria-hidden="true">›</b></span></span><img class="s-hero" src="${asset(key,'hero')}" alt=""></button>`).join('')}</div>${version('s-foot')}</section>`;}
+if(state.screen==='series'){app.innerHTML=`<section class="screen series"><header class="s-heading"><h1>님트 시리즈</h1><p>플레이할 게임을 선택하세요</p></header><div class="s-choices">${Object.entries(games).map(([key,label])=>`<button class="s-choice ${key}" data-game="${key}" aria-label="${label} 게임 시작"><span class="s-identity"><img class="s-logo" src="${asset(key,'logo')}" alt="${label}"><span class="s-start">게임 시작 <b aria-hidden="true">›</b></span></span><img class="s-hero" src="${asset(key,'hero')}" alt=""></button>`).join('')}</div><footer class="series-footer"><button class="install-app" type="button" data-install-app><img src="/v2/assets/app-icon-192.png" alt=""><span>앱 설치하기</span><span class="install-arrow" aria-hidden="true">↓</span></button>${version('s-foot')}</footer></section>`;}
 else if(state.screen==='home'){app.innerHTML=(g==='elf'?background():'')+`<section class="screen home"><header class="top">${navButton(g,'back','게임 선택','series','back')}</header><div class="composition-space"><div class="composition"><div class="identity-art"><img class="home-logo" src="${asset(g,'logo')}" alt="${games[g]}"><img class="home-hero" src="${asset(g,'hero')}" alt=""><i class="shelf" aria-hidden="true"></i></div><nav class="menu" aria-label="게임 메뉴">${actions.map(([k,label])=>navButton(g,k,label,k,k==='settings'?'settings':'')).join('')}</nav></div></div>${version()}</section>`;}
-else{const label=actions.find(([k])=>k===state.screen)?.[1]||'';app.innerHTML=(g==='elf'?background():'')+`<section class="screen sub"><header class="top">${navButton(g,'back','뒤로','home','back')}</header><div class="placeholder"><div><h1>${games[g]} · ${label}</h1><p>V2 화면 기반 구조 검증용입니다.<br>게임 기능은 다음 개발 단계에서 연결합니다.</p></div></div>${version()}</section>`;}layout();}
+else{const label=actions.find(([k])=>k===state.screen)?.[1]||'';app.innerHTML=(g==='elf'?background():'')+`<section class="screen sub"><header class="top">${navButton(g,'back','뒤로','home','back')}</header><div class="placeholder"><div><h1>${games[g]} · ${label}</h1><p>V2 화면 기반 구조 검증용입니다.<br>게임 기능은 다음 개발 단계에서 연결합니다.</p></div></div>${version()}</section>`;}layout();refreshInstall();}
+let pendingInstall=null,installCompleted=false;
+const standaloneApp=()=>installCompleted||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function refreshInstall(){const b=app.querySelector('[data-install-app]');if(b){b.querySelector('span').textContent=standaloneApp()?'앱 설치됨':'앱 설치하기';b.querySelector('.install-arrow').textContent=standaloneApp()?'✓':'↓';}}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pendingInstall=e;refreshInstall();});
+window.addEventListener('appinstalled',()=>{pendingInstall=null;installCompleted=true;refreshInstall();});
+function showInstallGuide(installed=standaloneApp()){
+ const old=document.querySelector('#install-guide');if(old)old.remove();
+ const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),samsung=/SamsungBrowser/i.test(ua),android=/Android/i.test(ua);
+ const message=installed?'이미 앱으로 실행 중입니다. 홈 화면 아이콘으로 바로 접속할 수 있습니다.':ios?'Safari 공유 메뉴(↑) → 홈 화면에 추가 → 웹 앱으로 열기(표시되는 경우) → 추가. Safari 외의 브라우저에서는 Safari로 다시 열어 주세요.':samsung?'삼성 인터넷 메뉴(☰) → 페이지 추가 → 홈 화면 또는 앱 설치를 선택하세요.':android?'브라우저 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가를 선택하세요.':'브라우저 주소창의 설치 아이콘 또는 브라우저 메뉴에서 앱 설치를 선택하세요. 설치 메뉴가 없으면 설치를 지원하는 브라우저에서 다시 열어 주세요.';
+ const d=document.createElement('dialog');d.id='install-guide';d.className='install-dialog';d.setAttribute('aria-labelledby','install-title');
+ d.innerHTML='<img src="/v2/assets/app-icon-192.png" alt="" width="76" height="76"><h2 id="install-title">님트 시리즈</h2><p></p><button type="button">확인</button>';
+ d.querySelector('p').textContent=message;d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+}
+async function installApp(){
+ if(standaloneApp()){showInstallGuide(true);return;}
+ if(!pendingInstall){showInstallGuide(false);return;}
+ const event=pendingInstall;pendingInstall=null;
+ try{await event.prompt();const result=await event.userChoice;if(result?.outcome==='accepted'){installCompleted=true;refreshInstall();}}catch(e){showInstallGuide(false);}
+}
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/v2/sw.js',{scope:'/v2/'}).catch(()=>{});
 function navigate(screen,game=state.game){
  if((game==='elf'||game==='six')&&actions.some(([k])=>k===screen)){
  const path=game==='elf'?'/v2/elf-ai.html':'/v2/six.html';location.assign(path+'?view='+encodeURIComponent(screen));return;
@@ -36,7 +56,7 @@ function navigate(screen,game=state.game){
  if(screen==='home'||screen==='series'){const u=new URL(location.href);if(state.game)u.searchParams.set('game',state.game);else u.searchParams.delete('game');history.replaceState(null,'',u);}
  render();
 }
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.game)navigate('home',b.dataset.game);else if(b.dataset.nav)navigate(b.dataset.nav);});let raf;function resize(){cancelAnimationFrame(raf);raf=requestAnimationFrame(layout)}addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);render();
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-install-app')){installApp();return;}if(b.dataset.game)navigate('home',b.dataset.game);else if(b.dataset.nav)navigate(b.dataset.nav);});let raf;function resize(){cancelAnimationFrame(raf);raf=requestAnimationFrame(layout)}addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);render();
 
 /* Opt-in device measurements: no telemetry, no changes to normal layout. */
 const viewportParams=new URLSearchParams(location.search);
