@@ -1,8 +1,8 @@
-const VERSION='2.0.7';
+const VERSION='2.0.8';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];
-const asset=(g,k)=>'/v2/assets/'+g+'-'+k+(['friends','ai','rules','settings','back'].includes(k)?'.svg':'.webp');
+const asset=(g,k)=>'/v2/assets/'+g+'-'+k+(['friends','ai','rules','settings','back'].includes(k)?'.svg?v=2.0.8':'.webp');
 const version=()=>'<div class="version">V2 개발판 · '+VERSION+'</div>';
 let state={screen:'series',game:null};
 const themes={series:'#142d24',elf:'#13713b',six:'#49217b'};
@@ -11,7 +11,7 @@ function syncTheme(){
  document.documentElement.dataset.theme=theme;
  document.querySelector('meta[name="theme-color"]').content=themes[theme];
 }
-const elfFrame=()=>'<div class="elf-frame" aria-hidden="true">'+['floor','rail-top','rail-bottom','rail-left','rail-right','corner tl','corner tr','corner bl','corner br','stitch','cactus','barrel','crate'].map(k=>'<i class="'+k+'"></i>').join('')+'</div>';
+const elfFrame=()=>'<div class="elf-frame" aria-hidden="true">'+['floor','wood-frame','stitch','cactus','barrel','crate'].map(k=>'<i class="'+k+'"></i>').join('')+'</div>';
 function render(){
  syncTheme();
  app.dataset.screen=state.screen;

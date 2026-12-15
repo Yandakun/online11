@@ -100,3 +100,21 @@ html[data-theme=series]{--canvas-color:#142d24;color-scheme:dark}
 html[data-theme=elf]{--canvas-color:#13713b}
 html[data-theme=six]{--canvas-color:#49217b}
 @media(max-height:440px) and (orientation:landscape){#app[data-game=elf] .home .logo{height:42px}.series-choice{grid-template-rows:minmax(0,36fr) minmax(0,54fr) 26px}.series-heading h1{font-size:19px}}
+
+/* V2.0.8: continuous CSS frame and horizontal art arrangement inside each selector card. */
+#app[data-game=elf]{--rail:clamp(12px,3.8vw,20px);--floor:clamp(38px,7dvh,70px)}
+.elf-frame .wood-frame{inset:0;border:var(--rail) solid #ad6225;border-radius:clamp(22px,7vw,42px);background:none;box-shadow:inset 0 0 0 2px #6b3518,inset 0 0 0 5px #e3a34d,inset 0 0 0 7px #8d4b1d,0 0 0 2px #673217}
+.elf-frame .wood-frame:before{content:"";position:absolute;inset:calc(-1 * var(--rail) + 3px);border:2px solid #f5b65b;border-radius:inherit;pointer-events:none}
+.elf-frame .floor{bottom:var(--rail);left:var(--rail);right:var(--rail);height:var(--floor)}
+.elf-frame .stitch{inset:calc(var(--rail) + 9px) calc(var(--rail) + 8px) calc(var(--rail) + var(--floor) + 5px);border:1.5px dashed #e8c85d;border-radius:18px}
+.elf-frame .barrel,.elf-frame .crate{bottom:calc(var(--rail) + 4px)}
+#app[data-game=elf]>.home{padding-inline:max(calc(var(--rail) + 10px),var(--safe-l),var(--safe-r))}
+.series-choice{grid-template-columns:minmax(0,44fr) minmax(0,56fr);grid-template-rows:minmax(0,1fr) 36px;gap:5px;padding:8px}
+.choice-logo{grid-column:1;grid-row:1;width:100%;height:100%}
+.choice-hero{grid-column:2;grid-row:1;width:100%;height:100%}
+.choice-start{grid-column:1/-1;grid-row:2;width:95%;max-height:none;height:36px}
+.series-heading h1{font-size:clamp(24px,5cqh,36px);padding:5px 24px}
+#app[data-game=six]{background:transparent}
+html[data-theme=six]{background:#49217b}
+html[data-theme=six] body{background:repeating-conic-gradient(from 0deg at 50% 43%,rgba(160,90,233,.39) 0deg 8deg,transparent 8deg 22.5deg),radial-gradient(ellipse at 50% 43%,#7238b9,#37165e)}
+@media(max-height:440px) and (orientation:landscape){.series-choice{grid-template-columns:1fr;grid-template-rows:minmax(0,34fr) minmax(0,56fr) 28px}.choice-logo{grid-column:1;grid-row:1}.choice-hero{grid-column:1;grid-row:2}.choice-start{grid-column:1;grid-row:3;height:28px}.series-heading h1{font-size:19px}}
