@@ -125,6 +125,48 @@
 @keyframes comicQuick{0%{transform:translateX(-100%)}12%,88%{transform:translateX(0)}100%{transform:translateX(100%)}}
 @keyframes comicImpact{0%{transform:translateX(-100%) scale(.9)}55%{transform:translateX(0) scale(1.04)}100%{transform:translateX(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.prize .comic-event{animation:none!important}}
+
+/* Light field theme: interface only; original card illustrations and geometry remain intact. */
+body{background:#e6ebdf;color:#182a21}
+main{background:#f8f5e9;color:#172b22;box-shadow:0 0 40px #223d2320}
+header{color:#193d2c}
+header button,.preview button,.preview select{background:#fffef8;color:#203b2b;border:1px solid #a7b5a2;box-shadow:0 1px 0 #fff}
+header b{font-weight:950}
+.preview{color:#425b48}.preview span{color:#425b48}
+.opps{background:transparent}
+.opp{background:#fffef8;color:#14291d;border:1px solid #b6c2ae}
+.opp b{color:#263f2c}.opp div>span:first-of-type{color:#172e20}.opp .ready{color:#27652e}
+.status{background:#234d37;color:#fff;border:1px solid #183b29}
+.board{background:#356847;border:1px solid #224d33}
+.board .rowlabel{background:#f9f3dc;color:#23432f}
+.board .rowlabel strong{color:#a12628}
+.empty{border-color:#c7e2bc88;background:#e8f6dc0d}
+.me{color:#213c2b}.me span{color:#213c2b}.notice{color:#2e4c37}
+.submit{background:#ffd84d;color:#1b2c20;filter:drop-shadow(0 2px 0 #a17b19)}
+.submit:disabled{background:#e5e5d9;color:#6c7768;filter:none;opacity:1}
+.hand .card.selected{outline-color:#d48b00;box-shadow:0 0 0 2px #fff9dc,-2px 3px 5px #0006}
+.reveal{background:#e5eddd;border:1px solid #a8b99e;color:#163321}
+.reveal-item.current{filter:drop-shadow(0 0 3px #b57504)}
+.modal{background:#fffef8;color:#203b2b;border-color:#9fb39a}
+.modal td{border-color:#d3ddca}.modal button{background:#234d37;color:white;border-color:#183b29}
+.modal::backdrop{background:#12291d77}
+.choose .rowlabel{background:#ffda4b;color:#243b23}
+.opp.hit,.me.hit{background:#fff3b9;outline-color:#dc9c23}
+.opp .score-bump,.me .score-bump{color:#a11c27;background:#fff9dd}
+ /* Make the cut-in a readable uninterrupted white field with jagged horizontal edges. */
+.prize .comic-lines{display:block;transform:skewY(-2deg);inset:0 -5vw;background:#fff;clip-path:polygon(0 7%,24% 4%,7% 0,68% 2%,100% 0,94% 11%,100% 14%,96% 28%,100% 30%,100% 89%,76% 94%,97% 98%,100% 100%,28% 97%,0 100%,4% 91%,0 86%,3% 62%,0 59%);box-shadow:none}
+.prize .comic-lines i{position:absolute;left:0;right:0;height:2px;min-height:0;top:calc(var(--j)*5%);background:#fff;clip-path:none;opacity:1;transform:translateX(calc(var(--left)*-1))}
+.prize .comic-content{position:relative;gap:14px;padding:9px 18px;max-width:100%}
+.prize .comic-person img{filter:none}
+.prize .comic-name{font-size:16px;color:#121b15;text-shadow:none;font-weight:900}
+.prize .comic-msg{color:#b51e26;-webkit-text-stroke:0;filter:none;text-shadow:2px 2px 0 #f6d49d;letter-spacing:-.04em;line-height:1.12;font-weight:1000;transform:skew(-4deg)}
+.prize[data-tier="0"] .comic-event{--band:82px;--avatar:46px;--headline:clamp(23px,6.8vw,33px)}
+.prize[data-tier="1"] .comic-event{--band:114px;--avatar:62px;--headline:clamp(28px,8vw,43px)}
+.prize[data-tier="2"] .comic-event{--band:clamp(145px,23dvh,205px);--avatar:88px;--headline:clamp(32px,9vw,52px)}
+.prize[data-tier="3"] .comic-event{--band:clamp(210px,34dvh,300px);--avatar:112px;--headline:clamp(38px,10.5vw,63px)}
+.prize[data-tier="4"] .comic-msg,.prize[data-tier="5"] .comic-msg{color:#ad1722;text-shadow:3px 3px #ffd05a}
+.prize .prize-continue{background:#203b2b;color:#fff;padding:5px 14px;border-radius:4px}
+@keyframes comicQuick{0%{transform:translateX(-100%)}9%,91%{transform:translateX(0)}100%{transform:translateX(100%)}}
 </style><main><div class="preview"><span>DESIGN PREVIEW</span><label>인원 <select id="count" onchange="render()"></select></label><select id="tierTest" class="tier-test" aria-label="벌점 연출 구간"><option value="3">1~4점</option><option value="6">5~7점</option><option value="10">8~11점</option><option value="14">12~15점</option><option value="18">16~20점</option><option value="25">21점 이상</option></select><button id="demo" onclick="demo()">연출 테스트</button><button id="reset" onclick="reset()">초기화</button></div><header><button onclick="location.href='six-home-design-b.html'">‹</button><b id="round">1R · 1 / 10</b><button onclick="score()">점수표</button><button onclick="document.querySelector('#settings').showModal()">설정</button></header><div id="opps" class="opps"></div><div id="status" class="status"></div><div id="reveal" class="reveal" hidden></div><div id="board" class="board"></div><div class="notice" id="notice"></div><div class="me" id="me"></div><div class="hand" id="hand"></div><button class="submit" id="submit" onclick="submit()">카드 제출</button></main><dialog class="modal" id="scores"><h2>점수표</h2><table id="scorelist"></table><button onclick="this.closest('dialog').close()">닫기</button></dialog><dialog class="modal" id="settings"><h2>게임 중 설정</h2><button onclick="this.closest('dialog').close()">계속하기</button><button onclick="location.href='six-rules-design.html'">규칙 보기</button><button onclick="location.href='six-home-design-b.html'">나가기</button></dialog><div id="prize" class="prize" hidden></div><div id="flights" class="flights"></div><script>
 const $=s=>document.querySelector(s),art={},points=n=>n===55?7:n%11===0?5:n%10===0?3:n%5===0?2:1,sum=r=>r.reduce((a,n)=>a+points(n),0);
 function card(n,action='',cl=''){const p=points(n);const horn='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9C2 9 1 5 2 1c2 4 5 5 10 5s8-1 10-5c1 4 0 8-5 8l-1 9-4 4-4-4Z" fill="currentColor"/></svg>';return '<button class="card penalty-'+p+' '+cl+'" '+(action?'onclick="'+action+'"':'tabindex="-1"')+' aria-label="'+n+'번, '+p+'점">'+(art['front-'+p]?'<img src="'+art['front-'+p]+'" alt="">':'')+'<i class="'+(n>=100?'long':'')+'">'+n+'</i><span class="penalty-heads" aria-hidden="true">'+horn.repeat(p)+'</span></button>'}
