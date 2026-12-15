@@ -1,4 +1,4 @@
-const VERSION='2.0.13';
+const VERSION='2.0.14';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];
@@ -15,7 +15,10 @@ const icons={
 const icon=k=>'<svg class="nav-icon" aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke="#35203d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 const navButton=(g,k,label,target,extra='')=>`<button class="art-button ${extra}" data-nav="${target}" data-style="${k}" aria-label="${label}"><svg class="button-shell" aria-hidden="true"></svg><span class="button-group">${icon(k)}<span>${label}</span></span></button>`;
 const background=()=>`<div class="game-background" aria-hidden="true"><div class="floor"></div><svg class="frame"></svg>${['cactus','barrel','crate'].map(k=>`<img class="prop ${k}" src="${asset('elf',k)}" alt="">`).join('')}</div>`;
-const initialGame=new URLSearchParams(location.search).get('game');
+const initialParams=new URLSearchParams(location.search);
+if(initialParams.has('room'))location.replace('/v2/elf-ai.html?view=friends&room='+encodeURIComponent(initialParams.get('room')));
+else if(initialParams.has('sixroom'))location.replace('/v2/six.html?view=friends&sixroom='+encodeURIComponent(initialParams.get('sixroom')));
+const initialGame=initialParams.get('game');
 let state=Object.hasOwn(games,initialGame)?{screen:'home',game:initialGame}:{screen:'series',game:null};
 function drawButton(b,g){const s=b.querySelector('.button-shell'),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;const k=b.dataset.style,elf=g==='elf',id='shell-'+g+'-'+k;const colors=elf?['#fff1bf','#dba34b']:({friends:['#fff18a','#ffbf00'],ai:['#fffdf5','#ffe5a0'],rules:['#f1dfff','#c58af4'],settings:['#da9dff','#a34ee8'],back:['#fffdf5','#ffe5a0']}[k]);s.setAttribute('viewBox',`0 0 ${w} ${h}`);const end=Math.min(17,h*.31), y=h/2;const poly=(inset,dy=0)=>{const x=inset,t=inset+dy,r=w-inset,bot=h-inset-5+dy;if(elf)return `M${x+end} ${t}H${r-end}L${r} ${t+end}V${bot-end}L${r-end} ${bot}H${x+end}L${x} ${bot-end}V${t+end}Z`;return `M${x+end} ${t+3}L${r} ${t}L${r-end*.66} ${bot-3}L${x+end*.6} ${bot}L${x} ${y+3+dy}Z`};const stroke=elf?'#492619':'#21102f';let art=`<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs><path d="${poly(3,4)}" fill="${stroke}"/><path d="${poly(3)}" fill="url(#${id})" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><path d="${poly(6)}" fill="none" stroke="${elf?'#a96e35':'#fff7db'}" stroke-width="1.4"/>`;if(elf){for(const x of (k==='back'?[]:[end+3,w-end-3]))art+=`<circle cx="${x}" cy="${y-2}" r="3.4" fill="#c4b3a0" stroke="#704a31" stroke-width="1"/><path d="M${x-1.6} ${y-1}l3.2 -2" stroke="#544a43" stroke-width=".8"/>`;art+=`<path d="M${end+7} 9Q${w*.45} 7 ${w-end-7} 9" stroke="#fff7d5" fill="none" stroke-width="1.4"/>`;}else if(w>200){for(let i=0;i<12;i++)art+=`<circle cx="${w-39+i%4*5}" cy="${13+Math.floor(i/4)*5}" r="1.3" fill="#59268a" opacity=".16"/>`;}s.innerHTML=art;}
 function drawFrame(){const s=app.querySelector('.frame');if(!s)return;const w=app.clientWidth,h=app.clientHeight;s.setAttribute('viewBox',`0 0 ${w} ${h}`);const rect=(o,stroke,sw,extra='')=>`<rect x="${o}" y="${o}" width="${w-2*o}" height="${h-2*o}" rx="${Math.max(9,28-o)}" fill="none" stroke="${stroke}" stroke-width="${sw}" ${extra}/>`;let rivets='';for(const y of [36,h*.28,h*.52,h*.75,h-35])for(const x of [8,w-8])rivets+=`<circle cx="${x}" cy="${y}" r="3.2" fill="#4c321e"/><circle cx="${x}" cy="${y-.4}" r="2.4" fill="url(#metal)"/><path d="M${x-1.4} ${y+.6}l2.8 -1.8" stroke="#665044" stroke-width=".7"/>`;for(const x of [w*.25,w*.5,w*.75])for(const y of [8,h-8])rivets+=`<circle cx="${x}" cy="${y}" r="3.1" fill="#55301a"/><circle cx="${x}" cy="${y}" r="2.2" fill="url(#metal)"/>`;
@@ -26,7 +29,9 @@ if(state.screen==='series'){app.innerHTML=`<section class="screen series"><heade
 else if(state.screen==='home'){app.innerHTML=(g==='elf'?background():'')+`<section class="screen home"><header class="top">${navButton(g,'back','게임 선택','series','back')}</header><div class="composition-space"><div class="composition"><div class="identity-art"><img class="home-logo" src="${asset(g,'logo')}" alt="${games[g]}"><img class="home-hero" src="${asset(g,'hero')}" alt=""><i class="shelf" aria-hidden="true"></i></div><nav class="menu" aria-label="게임 메뉴">${actions.map(([k,label])=>navButton(g,k,label,k,k==='settings'?'settings':'')).join('')}</nav></div></div>${version()}</section>`;}
 else{const label=actions.find(([k])=>k===state.screen)?.[1]||'';app.innerHTML=(g==='elf'?background():'')+`<section class="screen sub"><header class="top">${navButton(g,'back','뒤로','home','back')}</header><div class="placeholder"><div><h1>${games[g]} · ${label}</h1><p>V2 화면 기반 구조 검증용입니다.<br>게임 기능은 다음 개발 단계에서 연결합니다.</p></div></div>${version()}</section>`;}layout();}
 function navigate(screen,game=state.game){
- if(game==='elf'&&screen==='ai'){location.assign('/v2/elf-ai.html');return;}
+ if((game==='elf'||game==='six')&&actions.some(([k])=>k===screen)){
+ const path=game==='elf'?'/v2/elf-ai.html':'/v2/six.html';location.assign(path+'?view='+encodeURIComponent(screen));return;
+ }
  state={screen,game:screen==='series'?null:game};
  if(screen==='home'||screen==='series'){const u=new URL(location.href);if(state.game)u.searchParams.set('game',state.game);else u.searchParams.delete('game');history.replaceState(null,'',u);}
  render();
