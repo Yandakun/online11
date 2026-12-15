@@ -5,7 +5,7 @@
 .responsive-home.elf-theme{background-color:#185334;background-image:url('/home-assets/elf-bg.webp')}
 .responsive-home.six-theme{background-color:#49217b;background-image:url('/home-assets/six-bg.webp')}
 .responsive-home .rh-top{display:grid;grid-template-columns:1fr;align-items:center;gap:3px;min-height:0;justify-items:center}
-.responsive-home .rh-return{justify-self:start;position:static;display:inline-flex;align-items:center;justify-content:center;width:auto;height:30px;min-height:30px;box-sizing:border-box;white-space:nowrap;background:#ffe15b;color:#152435;border:2px solid #172334;border-radius:7px;padding:0 9px;font:800 12px system-ui;box-shadow:0 2px 0 #152435;text-decoration:none;cursor:pointer}
+.responsive-home .rh-return{justify-self:start;position:static;display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:90px;height:30px;min-height:30px;box-sizing:border-box;white-space:nowrap;background:#ffe15b;color:#152435;border:2px solid #172334;border-radius:7px;padding:0 9px;font:800 12px/1.2 system-ui,-apple-system,"Noto Sans CJK KR","Malgun Gothic",sans-serif;box-shadow:0 2px 0 #152435;text-decoration:none;cursor:pointer}
 .responsive-home .rh-return:active{transform:translateY(1px)}
 .responsive-home .rh-logo{display:block;width:min(90%,365px);height:clamp(48px,17dvh,145px);min-height:0;object-fit:contain;object-position:center}
 .responsive-home.six-theme .rh-logo{height:clamp(52px,18dvh,150px)}
