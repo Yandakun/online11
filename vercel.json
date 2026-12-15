@@ -1,0 +1,44 @@
+{
+  "rewrites": [
+    {
+      "source": "/elf/icons/:asset*",
+      "destination": "https://online11-elf-original.vercel.app/icons/:asset*"
+    },
+    {
+      "source": "/online.html",
+      "destination": "/elf/online.html"
+    },
+    {
+      "source": "/online",
+      "destination": "/elf/online.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/elf/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/elf/"
+        }
+      ]
+    },
+    {
+      "source": "/elf/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+const CACHE='elfnimmt-pwa-restored-v1';const CORE=['/elf/','/elf/index.html','/elf/app.js','/elf/game.js','/elf/enhance.js','/elf/online-client.js','/elf/manifest.webmanifest','/elf/icons/192.png','/elf/icons/512.png','/elf/icons/apple.png','/elf/icons/maskable.png','/elf/offline.html'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('elfnimmt-pwa-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;
+if(r.mode==='navigate'){event.respondWith(fetch(r).catch(async()=>{const c=await caches.open(CACHE);return (u.pathname.includes('online')||u.searchParams.has('room'))?c.match('/elf/offline.html'):((await c.match('/elf/index.html'))||c.match('/elf/'))}));return}
+if(!CORE.includes(u.pathname)||u.pathname==='/elf/'||u.pathname==='/elf/index.html')return;
+event.respondWith(fetch(r).then(async res=>{if(res.ok){const c=await caches.open(CACHE);await c.put(u.pathname,res.clone())}return res}).catch(()=>caches.match(u.pathname)))})
