@@ -1,4 +1,4 @@
-const VERSION='2.0.11';
+const VERSION='2.0.12';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];
@@ -26,3 +26,27 @@ else if(state.screen==='home'){app.innerHTML=(g==='elf'?background():'')+`<secti
 else{const label=actions.find(([k])=>k===state.screen)?.[1]||'';app.innerHTML=(g==='elf'?background():'')+`<section class="screen sub"><header class="top">${navButton(g,'back','뒤로','home','back')}</header><div class="placeholder"><div><h1>${games[g]} · ${label}</h1><p>V2 화면 기반 구조 검증용입니다.<br>게임 기능은 다음 개발 단계에서 연결합니다.</p></div></div>${version()}</section>`;}layout();}
 function navigate(screen,game=state.game){state={screen,game:screen==='series'?null:game};render();}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.game)navigate('home',b.dataset.game);else if(b.dataset.nav)navigate(b.dataset.nav);});let raf;function resize(){cancelAnimationFrame(raf);raf=requestAnimationFrame(layout)}addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);render();
+
+/* Opt-in device measurements: no telemetry, no changes to normal layout. */
+const viewportParams=new URLSearchParams(location.search);
+if(viewportParams.get('fit')==='dvh')document.documentElement.dataset.fit='dvh';
+if(viewportParams.get('viewport')==='1'){
+ const probe=document.createElement('div');
+ probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+ document.body.append(probe);
+ const panel=document.createElement('pre');
+ panel.style.cssText='position:fixed;z-index:99999;pointer-events:none;left:8px;top:calc(env(safe-area-inset-top) + 56px);margin:0;padding:8px;background:#000e;color:#fff;font:11px/1.4 monospace;border:1px solid #fff;white-space:pre-wrap;max-width:calc(100vw - 16px)';
+ document.body.append(panel);
+ const n=x=>Math.round(x*10)/10;
+ const report=()=>{const a=app.getBoundingClientRect(),v=window.visualViewport,p=getComputedStyle(probe);panel.textContent=[
+ 'V'+VERSION+' | '+(document.documentElement.dataset.fit||'fixed inset'),
+ 'screen '+screen.width+' × '+screen.height+' / DPR '+devicePixelRatio,
+ 'inner '+innerWidth+' × '+innerHeight,
+ 'visual '+(v?n(v.width)+' × '+n(v.height)+' y='+n(v.offsetTop):'n/a'),
+ 'app '+n(a.width)+' × '+n(a.height)+' y='+n(a.top)+' bottom='+n(a.bottom),
+ 'safe T/B '+p.paddingTop+' / '+p.paddingBottom,
+ 'standalone '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)
+ ].join('\n');};
+ addEventListener('resize',report);if(window.visualViewport)visualViewport.addEventListener('resize',report);new ResizeObserver(report).observe(app);report();
+}
+layout();
