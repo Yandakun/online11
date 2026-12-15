@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "NIMMT! SERIES",
+  "short_name": "NIMMT!",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101e1a",
+  "theme_color": "#101e1a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
