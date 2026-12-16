@@ -26,22 +26,30 @@ app.innerHTML=hdr('친구 대전 대기실','OnlineUI.leave()')+'<div class="scr
 function adapt(r){const g=r.game;if(!g)throw Error('게임 상태 없음');const n=g.players.length;if(!Number.isInteger(r.me)||r.me<0||r.me>=n)throw Error('참가자 정보 오류');const ids=Array.from({length:n},(_,i)=>(r.me+i)%n);const self=g.players[r.me];if(!Array.isArray(self.hand))throw Error('내 손패 정보 없음');return {order:ids,state:{round:g.round,turn:ids.indexOf(g.turn),phase:g.phase,reason:g.reason||'',history:g.history.map(row=>ids.map(i=>row[i])),last:g.last||'',deck:Array(Math.max(0,g.remaining)).fill(null),supply:Math.max(0,10-g.players.reduce((a,p)=>a+p.bulls,0)),pending:g.pending.map(i=>ids.indexOf(i)).filter(i=>i>=0),piles:g.piles.map(p=>({id:p.id,cards:[p.top]})),players:ids.map((i,j)=>{const p=g.players[i];return {name:p.name+(j===0?' (나)':''),total:p.total,bulls:p.bulls,hand:j===0?[...p.hand].sort((a,b)=>a-b):Array(Math.max(0,p.count)).fill(null)}})}}}
 function renderCurrent(preserve=true){if(!room)return;if(!room.game){lobby();return}if(!s)return;notice=error||notice||'';base.render(preserve)}
 function showReward(){if(!rewardPending||!s||modal.open||screen!=='game')return;const n=s.players[0].bulls;rewardPending=0;openModal('<div class="bullreward"><img src="'+ART.bull+'" alt="황소 카드"><h2>황소 카드 획득!</h2><b>총 '+n+'장 보유</b><p>'+(n===1?'한 더미에 여러 장의 카드를 낼 수 있습니다.':'최대 '+n+'개 더미에 여러 장의 카드를 낼 수 있습니다.')+'</p><button class="btn gold" onclick="closeModal()">확인</button></div>')}
+function latestPileAction(previous,state){
+ const last=state.last||'';
+ const submit=last.match(/^(.*):\s*(\d+(?:,\s*\d+)*)\s+제출$/);
+ if(submit){
+  const numbers=new Set(submit[2].split(',').map(Number));
+  const played=state.piles.filter(p=>numbers.has(p.cards.at(-1)));
+  return {round:state.round,piles:Object.fromEntries(played.map(p=>[p.id,'played'])),summary:submit[1]+' · '+submit[2]+' 제출'};
+ }
+ const take=last.match(/^(.*):\s*더미(?: \d+장)? 획득(?: · 황소 (?:획득|이전))?$/);
+ if(!take||!previous||previous.round!==state.round)return null;
+ const before=new Set(previous.piles.map(p=>p.id));
+ const fresh=state.piles.filter(p=>!before.has(p.id)).sort((a,b)=>a.id-b.id).slice(-2);
+ if(!fresh.length){
+  const old=previous.lastAction;
+  const same=(previous.last||'').replace(/ · 황소 (획득|이전)$/,'')===last.replace(/ · 황소 (획득|이전)$/,'');
+  return same&&old?.round===state.round&&Object.values(old.piles).every(v=>v==='new')?old:null;
+ }
+ return {round:state.round,piles:Object.fromEntries(fresh.map(p=>[p.id,'new'])),summary:take[1]+' · 더미 획득 → 새 더미 '+fresh.map(p=>p.cards.at(-1)).join(', ')};
+}
 function apply(r,{action='',initial=false}={}){const old=room,previous=s,oldBulls=previous?.players[0]?.bulls??0;const oldRound=previous?.round;room=r;roomCode=r.code;error='';
 if(!r.game){rewardPending=0;lobby();return}
 const a=adapt(r);order=a.order;count=order.length;seatArt=order.slice();levels=order.slice(1).map(i=>r.players[i].ai?r.players[i].level:'human');s=a.state;
 const newRound=!previous||oldRound!==s.round||action==='rematch';
-if(!newRound){
- const before=new Map(previous.piles.map(p=>[p.id,p.cards.at(-1)])),after=new Map(s.piles.map(p=>[p.id,p.cards.at(-1)]));
- const fresh=s.piles.filter(p=>!before.has(p.id)),played=s.piles.filter(p=>before.has(p.id)&&before.get(p.id)!==p.cards.at(-1)),taken=previous.piles.filter(p=>!after.has(p.id));
- if(fresh.length||played.length||taken.length){
-  const parts=[];if(played.length)parts.push('제출 '+played.map(p=>p.cards.at(-1)).join(', '));if(taken.length)parts.push('획득 '+taken.map(p=>p.cards.at(-1)).join(', '));if(fresh.length)parts.push('새 더미 '+fresh.map(p=>p.cards.at(-1)).join(', '));
-  const marks=Object.fromEntries([...played.map(p=>[p.id,'played']),...fresh.map(p=>[p.id,'new'])]);
-  const single=!played.length&&taken.length===1||played.length&&!taken.length&&!fresh.length&&r.version===old?.version+1;
-  const last=s.last.replace(/더미 \d+장 획득/g,'더미 획득');
-  const actor=single&&last.includes(':')?last.split(':')[0]+' · ':'최근 변화 · ';
-  s.lastAction={round:s.round,piles:marks,summary:actor+parts.join(' / ')};
- }else if(previous.lastAction?.round===s.round)s.lastAction=previous.lastAction;
-}
+if(!newRound||initial)s.lastAction=latestPileAction(previous,s);
 if(newRound){boardPos=0;handPos=0;rewardPending=0}
 if(!initial&&!newRound&&s.players[0].bulls>oldBulls)rewardPending++;
 // Retain the open rules/settings/reward while server updates, but clear stale card choices.
