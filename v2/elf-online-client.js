@@ -32,7 +32,7 @@ function latestPileAction(previous,state){
  if(submit){
   const numbers=new Set(submit[2].split(',').map(Number));
   const played=state.piles.filter(p=>numbers.has(p.cards.at(-1)));
-  return {round:state.round,piles:Object.fromEntries(played.map(p=>[p.id,'played'])),summary:submit[1]+' · '+submit[2]+' 제출'};
+  return {round:state.round,piles:Object.fromEntries(played.map(p=>[p.id,'played'])),summary:submit[1]+' · '+numbers.size+'장 제출: '+[...numbers].join(', ')};
  }
  const take=last.match(/^(.*):\s*더미(?: \d+장)? 획득(?: · 황소 (?:획득|이전))?$/);
  if(!take||!previous||previous.round!==state.round)return null;
