@@ -5,7 +5,7 @@ const root=$('#app');if(!root)return;
 const pref=(key,def)=>{try{const v=localStorage.getItem('elf-'+key);return v===null?def:v==='1'}catch{return def}};
 const save=(key,v)=>{try{localStorage.setItem('elf-'+key,v?'1':'0')}catch{}};
 let enabled=pref('sound',true),motion=pref('motion',true),bgm=pref('bgm',false),audio=null,musicTimer=0,musicStep=0,installEvent=null,ready=false,onlineReady=false;
-const reduce=()=>!motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce=()=>!motion;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const css=document.createElement('style');css.textContent=
 '.elfInstall{position:absolute;bottom:max(5px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;min-height:29px;padding:4px 12px;border:1.5px solid #3d281e;border-radius:6px;background:#f8df9b;color:#39271e;font-weight:800;font-size:12px;box-shadow:0 2px 0 #78502b;white-space:nowrap}'+
@@ -93,7 +93,7 @@ const flightWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function flightCard(n){const t=document.createElement('template');t.innerHTML=card(n);return t.content.firstElementChild}
 function updatePileFace(dest,n){const next=flightCard(n);dest.className=dest.className.replace(/\bp[1357]\b/,'p'+Engine.penalty(n));dest.innerHTML=next.innerHTML;dest.setAttribute('aria-label',next.getAttribute('aria-label'))}
 async function playFlights(actor,groupsArg){
- if(reduce()||document.hidden||actor<=0||!root.classList.contains('game'))return;
+ if(document.hidden||actor<=0||!root.classList.contains('game'))return;
  const origin=$$('.opp',root)[actor-1];if(!origin)return;
  const board=$('.board',root);if(!board)return;
  const previousInert=root.inert;root.inert=true;
@@ -124,7 +124,7 @@ async function playFlights(actor,groupsArg){
 
 function spark(el){if(!el||reduce())return;const r=el.getBoundingClientRect();for(let i=0;i<12;i++){const angle=i*Math.PI/6,x=Math.cos(angle)*85,y=Math.sin(angle)*60,p=document.createElement('i');p.className='elfSpark';p.style.left=r.left+r.width/2+'px';p.style.top=r.top+r.height/2+'px';p.style.background=i%2?'#fff0a2':'#eab72a';document.body.appendChild(p);const a=p.animate?.([{transform:'translate(0,0) scale(.7)',opacity:1},{transform:'translate('+x+'px,'+y+'px) rotate(120deg)',opacity:0}],{duration:520,easing:'ease-out'});if(a)a.onfinish=()=>p.remove();setTimeout(()=>p.remove(),650)}}
 function wrap(name,fn){const original=window[name];if(typeof original!=='function')return false;window[name]=function(...a){return fn(original,a,this)};return true}
-function settingsRows(){return [['sound','효과음',enabled],['bgm','배경음악',bgm],['motion','애니메이션',motion]].map(([k,l,v])=>'<div class="elfToggle"><b>'+l+'</b><button class="btn '+(v?'gold':'')+'" data-elf-toggle="'+k+'">'+(v?'켜짐':'꺼짐')+'</button></div>').join('')}
+function settingsRows(){return [['sound','효과음',enabled],['bgm','배경음악',bgm],['motion','기타 애니메이션',motion]].map(([k,l,v])=>'<div class="elfToggle"><b>'+l+'</b><button class="btn '+(v?'gold':'')+'" data-elf-toggle="'+k+'">'+(v?'켜짐':'꺼짐')+'</button></div>').join('')}
 function panel(html){let d=$('#elfExtraPanel');if(!d){d=document.createElement('dialog');d.id='elfExtraPanel';d.className='elfPanel';document.body.appendChild(d)}d.innerHTML=html;if(!d.open){if(d.showModal)d.showModal();else d.setAttribute('open','')}return d}
 function closePanel(){const d=$('#elfExtraPanel');if(d?.open){if(d.close)d.close();else d.removeAttribute('open')}}
 function installHelp(){const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),samsung=/SamsungBrowser/i.test(navigator.userAgent);panel('<h2>엘프님트 앱 설치</h2><img src="/elf/icons/192.png" width="70" height="70" alt="엘프님트 아이콘" style="border-radius:14px;display:block;margin:auto"><p>'+(standalone()?'이미 앱으로 실행 중입니다.':ios?'Safari 공유 메뉴 → 홈 화면에 추가 → 웹 앱으로 열기(표시되는 경우) → 추가. Chrome에서 설치 메뉴가 없으면 Safari에서 열어 주세요.':samsung?'삼성 인터넷 메뉴(☰) → 페이지 추가/홈 화면에 추가. 주소창에 설치 아이콘이 표시되면 앱 설치를 선택하세요.':'Chrome 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가 → 설치.')+'</p><p>앱을 설치한 뒤 홈 화면 아이콘으로 실행하면 지원되는 브라우저에서 주소창 없이 사용할 수 있습니다.</p><button data-elf-close>닫기</button>')}
@@ -151,7 +151,7 @@ let pendingFlights=null,playingFlights=false;
  window.render=function(...args){
   if(playingFlights)return;
   const job=pendingFlights;pendingFlights=null;
-  if(job&&job.state===s&&!reduce()&&!document.hidden&&root.classList.contains('game')){
+  if(job&&job.state===s&&!document.hidden&&root.classList.contains('game')){
    playingFlights=true;clearTimer();
    playFlights(job.actor,job.groups).catch(console.error).finally(()=>{playingFlights=false;if(s===job.state)baseRender.apply(window,args)});
    return;
@@ -160,8 +160,8 @@ let pendingFlights=null,playingFlights=false;
  };
  Engine.play=function(state,groupsArg){
   const actor=state.turn,ordered=groupsArg.map(g=>{const top=state.piles.find(p=>p.id===g.id)?.cards.at(-1);return {id:g.id,cards:g.cards.slice().sort((a,b)=>Engine.distance(top,a)-Engine.distance(top,b))}}),numbers=ordered.flatMap(g=>g.cards),res=play.apply(this,arguments);
-  state.lastAction={round:state.round,piles:Object.fromEntries(ordered.map(g=>[g.id,'played'])),summary:state.players[actor].name+' · '+(reduce()?numbers.length+'장 제출: '+numbers.join(', '):'카드 제출')};
-  if(actor!==0&&!reduce()&&!document.hidden){pendingFlights={state,actor,groups:ordered}}else fx('submit');
+  state.lastAction={round:state.round,piles:Object.fromEntries(ordered.map(g=>[g.id,'played'])),summary:state.players[actor].name+' · '+'카드 제출'};
+  if(actor!==0&&!document.hidden){pendingFlights={state,actor,groups:ordered}}else fx('submit');
   return res
  };
 Engine.take=function(state,id){const snap=capture($('[data-pile="'+id+'"] .card:last-child',root)),actor=state.turn,before=state.players[actor].bulls,oldIds=new Set(state.piles.map(p=>p.id)),taken=state.piles.find(p=>p.id===id)?.cards.at(-1),res=take.apply(this,arguments),fresh=state.piles.filter(p=>!oldIds.has(p.id));state.lastAction={round:state.round,piles:Object.fromEntries(fresh.map(p=>[p.id,'new'])),summary:state.players[actor].name+' · '+taken+' 더미 획득'+(fresh.length?' → 새 더미 '+fresh.map(p=>p.cards.at(-1)).join(', '):'')};fx('take');if(actor!==0&&state.players[actor].bulls>before)fx('bull');requestAnimationFrame(()=>{fly(snap,actor===0?$('.handscroll',root):$$('.opp',root)[actor-1]);fresh.forEach(p=>animate($('[data-pile="'+p.id+'"]',root),[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'translateY(0)'}],260))});return res};
@@ -175,7 +175,7 @@ const g=online.game,p=g.players?.[online.me];if(online.version!==onlineVersion){
 wrap('otoggle',(o,a,ctx)=>{const v=o.apply(ctx,a);fx('select');pulse($('.selected',root),200);return v});wrap('otarget',(o,a,ctx)=>{const before=JSON.stringify(groups),v=o.apply(ctx,a);if(JSON.stringify(groups)!==before){fx('place');pulse($('.piles .card',root))}return v});wrap('send',async(o,a,ctx)=>{const version=online?.version;const v=await o.apply(ctx,a);if(online?.version!==version)fx(a[0]==='take'?'take':a[0]==='play'?'submit':a[0]==='start'?'deal':'select');return v});
 new MutationObserver(()=>requestAnimationFrame(refresh)).observe(root,{childList:true,subtree:true});refresh();
 }
-window.ElfEnhance={initGame,initOnline,install,fx,playFlights,motionEnabled:()=>!reduce(),turnDelay:ms=>ms>=1000?1700:ms>=650?1200:900};
+window.ElfEnhance={initGame,initOnline,install,fx,playFlights,motionEnabled:()=>true,turnDelay:ms=>ms>=1000?1700:ms>=650?1200:900};
 // V2 uses its own scope and does not register the legacy service worker.
 if(location.pathname.includes('online'))initOnline();else initGame();
 })();
