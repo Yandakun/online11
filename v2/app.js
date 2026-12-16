@@ -1,4 +1,4 @@
-const VERSION='2.0.18';
+const VERSION='2.0.19';
 const app=document.querySelector('#app');
 const games={elf:'엘프님트',six:'젝스님트'};
 const actions=[['friends','친구와 대전'],['ai','AI와 대전'],['rules','규칙 보기'],['settings','설정']];

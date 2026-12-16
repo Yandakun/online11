@@ -30,6 +30,18 @@ function apply(r,{action='',initial=false}={}){const old=room,previous=s,oldBull
 if(!r.game){rewardPending=0;lobby();return}
 const a=adapt(r);order=a.order;count=order.length;seatArt=order.slice();levels=order.slice(1).map(i=>r.players[i].ai?r.players[i].level:'human');s=a.state;
 const newRound=!previous||oldRound!==s.round||action==='rematch';
+if(!newRound){
+ const before=new Map(previous.piles.map(p=>[p.id,p.cards.at(-1)])),after=new Map(s.piles.map(p=>[p.id,p.cards.at(-1)]));
+ const fresh=s.piles.filter(p=>!before.has(p.id)),played=s.piles.filter(p=>before.has(p.id)&&before.get(p.id)!==p.cards.at(-1)),taken=previous.piles.filter(p=>!after.has(p.id));
+ if(fresh.length||played.length||taken.length){
+  const parts=[];if(played.length)parts.push('제출 '+played.map(p=>p.cards.at(-1)).join(', '));if(taken.length)parts.push('획득 '+taken.map(p=>p.cards.at(-1)).join(', '));if(fresh.length)parts.push('새 더미 '+fresh.map(p=>p.cards.at(-1)).join(', '));
+  const marks=Object.fromEntries([...played.map(p=>[p.id,'played']),...fresh.map(p=>[p.id,'new'])]);
+  const single=!played.length&&taken.length===1||played.length&&!taken.length&&!fresh.length&&r.version===old?.version+1;
+  const last=s.last.replace(/더미 \d+장 획득/g,'더미 획득');
+  const actor=single&&last.includes(':')?last.split(':')[0]+' · ':'최근 변화 · ';
+  s.lastAction={round:s.round,piles:marks,summary:actor+parts.join(' / ')};
+ }else if(previous.lastAction?.round===s.round)s.lastAction=previous.lastAction;
+}
 if(newRound){boardPos=0;handPos=0;rewardPending=0}
 if(!initial&&!newRound&&s.players[0].bulls>oldBulls)rewardPending++;
 // Retain the open rules/settings/reward while server updates, but clear stale card choices.
