@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "님트 시리즈",
-  "short_name": "님트",
+  "name": "NIMMT!",
+  "short_name": "NIMMT!",
   "lang": "ko",
   "start_url": "/",
   "scope": "/",
@@ -10,16 +10,19 @@
   "theme_color": "#142d24",
   "icons": [
     {
-      "src": "/v2/assets/app-icon-192.png",
+      "src": "/v2/assets/cow-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/v2/assets/app-icon-512.png",
+      "src": "/v2/assets/cow-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
 }
