@@ -3,3 +3,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 #app{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0 auto!important;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));}
 #app.game{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(7px,env(safe-area-inset-bottom))}
 @media(max-width:500px){#app{max-width:none!important}}
+
+/* iOS focuses controls at the current zoom when the text size is at least 16 CSS px. */
+#app input,#app select,#app textarea,dialog input,dialog select,dialog textarea{font-size:16px!important;}
+#app input,#app textarea{scroll-margin-block:16px;}

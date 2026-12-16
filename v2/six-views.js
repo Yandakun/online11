@@ -92,7 +92,7 @@ if(code==='parent.sixBridge.exit()')return parent.sixBridge.exit();if(code==='sc
 console.warn('Unknown Six UI action:',code);};}};
 window.V2SixViews={mount(host,type,bridge){
  const shadow=host.attachShadow({mode:'open'}),data=screens[type],abort=new AbortController();
- const style=document.createElement('style');style.textContent=data.css;shadow.append(style);
+ const style=document.createElement('style');style.textContent=data.css+'\ninput,select,textarea{font-size:16px!important}input,textarea{scroll-margin-block:16px}';shadow.append(style);
  const body=document.createElement('template');body.innerHTML=data.body;shadow.append(body.content);
  const scopedDoc={querySelector:sel=>shadow.querySelector(sel),querySelectorAll:sel=>shadow.querySelectorAll(sel),getElementById:id=>shadow.getElementById(id),createElement:tag=>document.createElement(tag)};
  const viewWindow={AudioContext:window.AudioContext,webkitAudioContext:window.webkitAudioContext,addEventListener:(type,fn,opts)=>window.addEventListener(type,fn,{...((typeof opts==='object'&&opts)||{}),signal:abort.signal})};
