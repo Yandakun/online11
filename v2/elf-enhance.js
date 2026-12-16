@@ -94,7 +94,7 @@ function flightCard(n){const t=document.createElement('template');t.innerHTML=ca
 function updatePileFace(dest,n){const next=flightCard(n);dest.className=dest.className.replace(/\bp[1357]\b/,'p'+Engine.penalty(n));dest.innerHTML=next.innerHTML;dest.setAttribute('aria-label',next.getAttribute('aria-label'))}
 async function playFlights(actor,groupsArg){
  if(reduce()||document.hidden||actor<=0||!root.classList.contains('game'))return;
- const origin=$('.opp',root)[actor-1];if(!origin)return;
+ const origin=$$('.opp',root)[actor-1];if(!origin)return;
  const board=$('.board',root);if(!board)return;
  const previousInert=root.inert;root.inert=true;
  try{
